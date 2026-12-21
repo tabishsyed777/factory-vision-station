@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factory-vision-station"
+version = "0.1.0"
+description = "Offline camera station that flags visible product defects with a tiny image model"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+# Install exactly one OpenCV flavour.
+camera = ["opencv-python>=4.8"]
+headless = ["opencv-python-headless>=4.8"]
+ui = ["streamlit>=1.30"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+factory-vision = "factory_vision.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
