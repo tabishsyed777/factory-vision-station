@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Factory Vision Station — Edge Defect Inspection</title>
+  <meta name="description" content="Inspect product images offline with OpenCV and a NumPy CNN, then route uncertain frames to human review." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#0b0a0f;--surface:#13111c;--surface-2:#1c1829;--border:#2b2540;--border-hi:#3e365c;--text:#f0ecf8;--muted:#9e95b8;--dim:#6e6588;--accent:#f472b6;--accent-soft:rgba(244,114,182,.13);--ok:#22c55e;--ok-soft:rgba(34,197,94,.12);--warn:#f59e0b;--warn-soft:rgba(245,158,11,.12);--err:#ef4444;--err-soft:rgba(239,68,68,.12);--font:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+    *{box-sizing:border-box;margin:0;padding:0} html,body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5} a{color:inherit;text-decoration:none}
+    .suite-bar{border-bottom:1px solid var(--border);background:#07060a;font-size:12px}
+    .suite-inner,.nav-inner,.container{max-width:1280px;margin:0 auto;padding:0 24px}
+    .suite-inner{padding:8px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .suite-links{display:flex;gap:14px;flex-wrap:wrap}.suite-links a{color:var(--muted)}.suite-links a.active{color:var(--accent);font-weight:600}
+    header.nav{border-bottom:1px solid var(--border);background:rgba(11,10,15,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+    .nav-inner{padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f472b6,#db2777);display:grid;place-items:center;color:#1c0411;font-family:var(--mono);font-size:12px;font-weight:800}
+    .btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);cursor:pointer;font-family:var(--font)}
+    .hero{padding:46px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:end}
+    .eyebrow{display:inline-flex;font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(244,114,182,.3);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+    h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+    .hero p{color:var(--muted);margin-top:12px;font-size:16px}
+    .notice,.kpi,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+    .notice{font-size:13px;color:var(--muted)}.notice strong{color:var(--text)}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 26px}
+    .kpi-label{font-size:12px;color:var(--muted)}.kpi-val{font-size:25px;font-weight:700;font-family:var(--mono);margin-top:6px}.kpi-sub{font-size:12px;color:var(--dim);margin-top:4px}
+    .card-title{font-size:15px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+    table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--dim);font-size:11px;text-transform:uppercase;padding:9px;border-bottom:1px solid var(--border)} td{padding:10px 9px;border-bottom:1px solid rgba(43,37,64,.6)}
+    .mono{font-family:var(--mono);font-size:12px}
+    .tabs{display:flex;gap:8px;margin:10px 0 14px}
+    .tab{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--mono)}
+    .tab.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+    footer{border-top:1px solid var(--border);margin-top:40px;padding:24px 0 40px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    @media(max-width:960px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="suite-bar"><div class="suite-inner">
+    <span style="font-family:var(--mono);color:var(--dim)">INDUSTRIAL AI &amp; RESEARCH</span>
+    <nav class="suite-links">
+      <a href="https://tabishsyed777.github.io/plantpilot-cmapss/">PlantPilot</a>
+      <a href="https://tabishsyed777.github.io/agentgym/">AgentGym</a>
+      <a href="https://tabishsyed777.github.io/metricmd-olist/">MetricMD</a>
+      <a class="active" href="https://tabishsyed777.github.io/factory-vision-station/">Factory Vision</a>
+      <a href="https://tabishsyed777.github.io/gpu-queue-manager/">GPU Queue</a>
+    </nav>
+  </div></div>
+  <header class="nav"><div class="nav-inner">
+    <div class="brand"><div class="brand-mark">FV</div><span>Factory Vision Station</span></div>
+    <a class="btn" href="https://github.com/tabishsyed777/factory-vision-station" target="_blank" rel="noopener">GitHub Repo</a>
+  </div></header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Edge Computer Vision · OpenCV + NumPy TinyCNN</div>
+        <h1>Pass the clear frames.<br />Escalate the uncertain ones.</h1>
+        <p>Lightweight offline inspection station using CLAHE normalization and a NumPy CNN. Routes borderline predictions into a human inspector queue with item-grouped train/val/test integrity checks.</p>
+      </div>
+      <div class="notice"><strong>Synthetic lighting demo.</strong> Results come directly from <code>factory-vision demo --force</code> (48 frames across bright, dim, and side lighting). Real camera deployment requires a separate physical validation set.</div>
+    </section>
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Mean frame latency</div><div class="kpi-val" style="color:var(--accent)">1.8ms</div><div class="kpi-sub">p95: 4.2ms (CPU NumPy)</div></div>
+      <div class="kpi"><div class="kpi-label">False rejects</div><div class="kpi-val" style="color:var(--ok)">0 (0.0%)</div><div class="kpi-sub">0 / 24 good items rejected</div></div>
+      <div class="kpi"><div class="kpi-label">Missed defects (overall)</div><div class="kpi-val">2 (8.3%)</div><div class="kpi-sub">Both occurred under bright light</div></div>
+      <div class="kpi"><div class="kpi-label">Routed to human review</div><div class="kpi-val" style="color:var(--warn)">4 (8.3%)</div><div class="kpi-sub">3 dim · 1 side · 0 bright</div></div>
+    </section>
+    <section class="card">
+      <div class="card-title"><span>Per-Lighting Evaluation Matrix</span></div>
+      <div class="tabs">
+        <button class="tab active" onclick="showLight('all',this)">overall</button>
+        <button class="tab" onclick="showLight('bright',this)">bright</button>
+        <button class="tab" onclick="showLight('dim',this)">dim</button>
+        <button class="tab" onclick="showLight('side',this)">side</button>
+      </div>
+      <table><thead><tr><th>Lighting</th><th>Frames</th><th>Good / Defective</th><th>Missed Defects</th><th>False Rejects</th><th>Uncertain</th><th>Mean / p95</th></tr></thead><tbody id="light-body"></tbody></table>
+    </section>
+    <footer><span>Factory Vision Station · Industrial AI Portfolio</span><a href="https://github.com/tabishsyed777/factory-vision-station" target="_blank" rel="noopener">github.com/tabishsyed777/factory-vision-station</a></footer>
+  </main>
+  <script>
+    const rows = [
+      ["bright","16","8 / 8","2 (25.0%)","0 (0.0%)","0 (0.0%)","2.2ms / 6.9ms"],
+      ["dim","16","8 / 8","0 (0.0%)","0 (0.0%)","3 (18.8%)","1.9ms / 4.9ms"],
+      ["side","16","8 / 8","0 (0.0%)","0 (0.0%)","1 (6.2%)","1.3ms / 2.4ms"],
+      ["overall","48","24 / 24","2 (8.3%)","0 (0.0%)","4 (8.3%)","1.8ms / 4.2ms"]
+    ];
+    function showLight(k, btn){
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      if(btn) btn.classList.add('active');
+      const list = k==='all' ? rows : rows.filter(r=>r[0]===k);
+      document.getElementById('light-body').innerHTML = list.map(r=>`<tr>${r.map((c,i)=>`<td class="mono" style="${i===3&&c.startsWith('2')?'color:var(--err)':''}">${c}</td>`).join('')}</tr>`).join('');
+    }
+    showLight('all');
+  </script>
+</body>
+</html>
