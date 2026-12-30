@@ -1,5 +1,11 @@
 # Factory Vision Station
 
+[Browse the file guide](FILES.md)
+
+**Try the workflow** — Inspect synthetic factory frames and see which uncertain predictions need a second look from a person.
+
+After setup, run `make demo`. Use a scratch checkout because the demo passes `--force`. Compare the review queue with the generated labels. Real camera performance requires a separate validation set.
+
 A camera sees a possible defect. This station separates clear predictions from uncertain frames and gives inspectors a queue for decisions. Start with synthetic frames on a laptop.
 
 **Python  ·  computer-vision  ·  opencv**   |   Local prototype   |   [Tests](tests/)
