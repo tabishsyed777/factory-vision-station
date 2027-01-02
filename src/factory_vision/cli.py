@@ -13,7 +13,7 @@ import numpy as np
 from . import __version__
 from .camera import OpenCVCameraSource, SyntheticProductSource
 from .config import Config, load_config
-from .dataset import Manifest, add_frame, manifest_summary, records_for_split, split_records
+from .dataset import assert_group_isolation, Manifest, add_frame, manifest_summary, records_for_split, split_records
 from .evaluation import evaluate_model
 from .imaging import estimate_lighting
 from .inspector import InspectorStore
@@ -126,6 +126,7 @@ def _train(args: argparse.Namespace, cfg: Config) -> int:
         summary = apply_inspector_decisions(manifest, InspectorStore(cfg.station.data_dir))
         print(f"inspector decisions applied: {summary or 'nothing to apply'}")
     records = manifest.load()
+    assert_group_isolation(records)
     train_records = records_for_split(records, "train")
     val_records = records_for_split(records, "val")
     training = replace(
@@ -146,7 +147,9 @@ def _train(args: argparse.Namespace, cfg: Config) -> int:
 
 def _eval(args: argparse.Namespace, cfg: Config) -> int:
     manifest = _manifest(cfg)
-    records = records_for_split(manifest.load(), args.split)
+    all_records = manifest.load()
+    assert_group_isolation(all_records)
+    records = records_for_split(all_records, args.split)
     if not records:
         raise SystemExit(f"no frames in split {args.split!r}")
     report, _ = evaluate_model(

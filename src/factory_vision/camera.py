@@ -22,6 +22,7 @@ class OpenCVCameraSource:
     def __init__(self, index: int = 0, width: int = 1280, height: int = 720, warmup: int = 5):
         self.capture = cv2.VideoCapture(index)
         if not self.capture.isOpened():
+            self.capture.release()
             raise RuntimeError(
                 f"could not open camera {index}; check the device and permissions"
             )
@@ -32,7 +33,9 @@ class OpenCVCameraSource:
 
     def read(self) -> np.ndarray | None:
         ok, frame = self.capture.read()
-        return frame if ok else None
+        if not ok or frame is None or not frame.size:
+            raise RuntimeError("Camera stopped delivering frames during inspection")
+        return frame
 
     def close(self) -> None:
         self.capture.release()
