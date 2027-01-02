@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factory Vision Station · Workbench</title><meta name="description" content="Explore how lighting affects defect detection. Set a confidence threshold and check whether an example frame reaches an inspector."><link rel="canonical" href="https://tabishsyed777.github.io/factory-vision-station/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">Factory Vision Station</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Lighting results</h1><p class="lede">Compare bright, dim and side lighting. Inspect the missed defects alongside false rejects before judging overall performance.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>Filter results from factory-vision demo --force (48 synthetic frames). Real factory rollout requires a dedicated physical camera set.</p>
+      </div>
+      
+        <div class="card">
+          <div class="card-title"><span>Per-Lighting Evaluation Matrix</span><span class="badge badge-warn">Synthetic Demo</span></div>
+          <div class="tabs">
+            <button class="tab active" onclick="showLight('all',this)">overall</button>
+            <button class="tab" onclick="showLight('bright',this)">bright</button>
+            <button class="tab" onclick="showLight('dim',this)">dim</button>
+            <button class="tab" onclick="showLight('side',this)">side</button>
+          </div>
+          <table><thead><tr><th>Lighting</th><th>Frames</th><th>Good / Defective</th><th>Missed Defects</th><th>False Rejects</th><th>Uncertain</th><th>Mean / p95</th></tr></thead><tbody id="light-body"></tbody></table>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/factory-vision-station">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>
